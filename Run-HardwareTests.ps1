@@ -1,5 +1,5 @@
 param(
-    [string]$ExecutablePath = (Join-Path $PSScriptRoot 'build\LenovoControl.exe')
+    [string]$ExecutablePath = (Join-Path $PSScriptRoot 'build\BatteryGaugeForLenovo.exe')
 )
 
 $ErrorActionPreference = 'Stop'

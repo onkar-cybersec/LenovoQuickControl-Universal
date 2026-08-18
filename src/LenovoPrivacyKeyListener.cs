@@ -96,7 +96,7 @@ namespace LenovoControl
                         {
                             // Some Lenovo firmware revisions always return zero for the
                             // event payload, even on the second press. Treat F8 as the
-                            // physical toggle it is and let Lenovo Control confirm state.
+                            // physical toggle it is and let Quick Control Battery Gauge confirm state.
                             Action handler = CameraPressed;
                             if (handler != null) handler();
                         }

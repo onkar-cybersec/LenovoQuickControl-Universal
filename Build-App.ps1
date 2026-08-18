@@ -8,14 +8,14 @@ $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 
 New-Item -ItemType Directory -Force -Path $build | Out-Null
 $appOutput = if ([string]::IsNullOrWhiteSpace($OutputPath)) {
-    Join-Path $build 'LenovoControl.exe'
+    Join-Path $build 'BatteryGaugeForLenovo.exe'
 } elseif ([System.IO.Path]::IsPathRooted($OutputPath)) {
     $OutputPath
 } else {
     Join-Path $project $OutputPath
 }
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $appOutput) | Out-Null
-$icon = Join-Path $build 'LenovoControl.ico'
+$icon = Join-Path $build 'BatteryGaugeForLenovo.ico'
 & (Join-Path $project 'Generate-Icon.ps1') -OutputPath $icon
 
 $sources = @(Get-ChildItem -LiteralPath $source -Filter '*.cs' | Select-Object -ExpandProperty FullName)
@@ -31,5 +31,5 @@ $arguments = @(
 
 & $csc $arguments
 if ($LASTEXITCODE -ne 0) { throw "Application compilation failed with exit code $LASTEXITCODE" }
-Copy-Item -LiteralPath (Join-Path $project 'LenovoControl.exe.config') -Destination ($appOutput + '.config') -Force
+Copy-Item -LiteralPath (Join-Path $project 'BatteryGaugeForLenovo.exe.config') -Destination ($appOutput + '.config') -Force
 Write-Output $appOutput

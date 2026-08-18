@@ -16,7 +16,7 @@ namespace LenovoControl
             string directory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
                 directory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string path = Path.Combine(directory, "LenovoControl-Compatibility.txt");
+            string path = Path.Combine(directory, "BatteryGaugeForLenovo-Compatibility.txt");
             File.WriteAllText(path, Build(), new UTF8Encoding(false));
             return path;
         }
@@ -28,7 +28,7 @@ namespace LenovoControl
             HotkeyModeSnapshot hotkey = new HotkeyModeController().Read();
             StringBuilder report = new StringBuilder();
 
-            report.AppendLine("Lenovo Control compatibility report");
+            report.AppendLine("Quick Control Battery Gauge compatibility report");
             report.AppendLine("Generated: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture));
             report.AppendLine("App version: " + Assembly.GetExecutingAssembly().GetName().Version);
             report.AppendLine("Windows: " + Environment.OSVersion.VersionString +

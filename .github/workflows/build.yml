@@ -35,20 +35,20 @@ jobs:
       - name: Record SHA-256 checksum
         shell: pwsh
         run: |
-          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath 'build\LenovoControl-Setup.exe').Hash
-          "$hash  LenovoControl-Setup.exe" | Set-Content -LiteralPath 'build\SHA256SUMS.txt' -Encoding ascii
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath 'build\QuickControlBatteryGaugeForLenovo-Setup.exe').Hash
+          "$hash  QuickControlBatteryGaugeForLenovo-Setup.exe" | Set-Content -LiteralPath 'build\SHA256SUMS.txt' -Encoding ascii
 
       - name: Attest build provenance
         if: github.event_name != 'pull_request'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
-          subject-path: build/LenovoControl-Setup.exe
+          subject-path: build/QuickControlBatteryGaugeForLenovo-Setup.exe
 
       - name: Upload unsigned build artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: LenovoControl-unsigned
+          name: QuickControlBatteryGaugeForLenovo-unsigned
           path: |
-            build/LenovoControl-Setup.exe
+            build/QuickControlBatteryGaugeForLenovo-Setup.exe
             build/SHA256SUMS.txt
           if-no-files-found: error

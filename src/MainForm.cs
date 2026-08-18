@@ -146,7 +146,7 @@ namespace LenovoControl
 
         private void BuildWindow()
         {
-            Text = "Lenovo Control";
+            Text = "Quick Control Battery Gauge for Lenovo";
             ClientSize = new Size(430, BasePanelHeight);
             BackColor = Background;
             ForeColor = TextPrimary;
@@ -218,8 +218,8 @@ namespace LenovoControl
 
             Label title = new Label
             {
-                AutoSize = true, Left = 20, Top = 16, Text = "Lenovo Control",
-                ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 13f, FontStyle.Bold)
+                AutoSize = true, Left = 20, Top = 16, Text = "Quick Control Battery Gauge for Lenovo",
+                ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 11.5f, FontStyle.Bold)
             };
             title.MouseDown += DragWindow;
             header.Controls.Add(title);
@@ -302,16 +302,16 @@ namespace LenovoControl
 
             _statusLabel = new Label
             {
-                Left = 20, Top = 728, Width = 247, Height = 38,
+                Left = 20, Top = 728, Width = 192, Height = 38,
                 TextAlign = ContentAlignment.MiddleLeft, ForeColor = TextSecondary,
-                Font = new Font("Segoe UI", 8.25f), Text = "Starting Lenovo Control..."
+                Font = new Font("Segoe UI", 8.25f), Text = "Starting battery controls..."
             };
             Controls.Add(_statusLabel);
 
             _creatorCredit = new LinkLabel
             {
-                Left = 272, Top = BaseCreatorTop, Width = 138, Height = 16,
-                Text = "Built by Onkar · GitHub", TextAlign = ContentAlignment.MiddleRight,
+                Left = 217, Top = BaseCreatorTop, Width = 193, Height = 16,
+                Text = "Designed & built by Onkar · GitHub", TextAlign = ContentAlignment.MiddleRight,
                 LinkColor = Color.FromArgb(100, 116, 139),
                 ActiveLinkColor = Accent, VisitedLinkColor = Color.FromArgb(100, 116, 139),
                 LinkBehavior = LinkBehavior.HoverUnderline, TabStop = false,
@@ -954,7 +954,7 @@ namespace LenovoControl
                 SetStatus("Compatibility report saved to your Desktop", false);
                 MessageBox.Show("Compatibility report saved to:\r\n\r\n" + path +
                     "\r\n\r\nIt excludes serial numbers, device names, user names, and file paths.",
-                    "Lenovo Control", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Quick Control Battery Gauge", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception exception)
             {
@@ -1215,7 +1215,7 @@ namespace LenovoControl
                 if (handler != null) handler();
             });
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Exit Lenovo Control", null, delegate
+            menu.Items.Add("Exit Quick Control Battery Gauge", null, delegate
             {
                 Action handler = ExitRequested;
                 if (handler != null) handler();

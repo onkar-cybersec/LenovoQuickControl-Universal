@@ -20,29 +20,29 @@ $signTool = 'C:\Program Files (x86)\Windows Kits\10\bin\<SDK-version>\x64\signto
 $timestamp = '<RFC-3161 timestamp URL from your certificate authority>'
 
 & $signTool sign /fd SHA256 /f 'C:\secure\PublisherCertificate.pfx' /p '<PFX password>' `
-    /tr $timestamp /td SHA256 /d 'Lenovo Control' `
-    '.\build\LenovoControl.exe'
+    /tr $timestamp /td SHA256 /d 'Quick Control Battery Gauge for Lenovo' `
+    '.\build\BatteryGaugeForLenovo.exe'
 
 .\Build-Installer.ps1 -SkipAppBuild
 
 & $signTool sign /fd SHA256 /f 'C:\secure\PublisherCertificate.pfx' /p '<PFX password>' `
-    /tr $timestamp /td SHA256 /d 'Lenovo Control Setup' `
-    '.\build\LenovoControl-Setup.exe'
+    /tr $timestamp /td SHA256 /d 'Quick Control Battery Gauge Setup' `
+    '.\build\QuickControlBatteryGaugeForLenovo-Setup.exe'
 ```
 
 If the certificate is installed in the Windows certificate store, select it by SHA-1 certificate thumbprint instead of exposing a PFX password:
 
 ```powershell
 & $signTool sign /fd SHA256 /sha1 '<certificate thumbprint>' `
-    /tr $timestamp /td SHA256 '.\build\LenovoControl-Setup.exe'
+    /tr $timestamp /td SHA256 '.\build\QuickControlBatteryGaugeForLenovo-Setup.exe'
 ```
 
 ## Verify before publishing
 
 ```powershell
-& $signTool verify /pa /all /v '.\build\LenovoControl.exe'
-& $signTool verify /pa /all /v '.\build\LenovoControl-Setup.exe'
-Get-AuthenticodeSignature '.\build\LenovoControl-Setup.exe' | Format-List
+& $signTool verify /pa /all /v '.\build\BatteryGaugeForLenovo.exe'
+& $signTool verify /pa /all /v '.\build\QuickControlBatteryGaugeForLenovo-Setup.exe'
+Get-AuthenticodeSignature '.\build\QuickControlBatteryGaugeForLenovo-Setup.exe' | Format-List
 ```
 
 Sign only after the final build. Any change to a signed executable invalidates its signature. Calculate the SHA-256 checksum after signing and publish that checksum with the GitHub release.

@@ -38,7 +38,7 @@ namespace LenovoControl
 
         internal PrivacyOsdForm()
         {
-            Text = "Lenovo Control status";
+            Text = "Quick Control Battery Gauge status";
             ClientSize = new Size(190, 142);
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;

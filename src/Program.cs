@@ -7,10 +7,12 @@ using System.Security.Principal;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Lenovo Control")]
-[assembly: AssemblyProduct("Lenovo Control")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyTitle("Quick Control Battery Gauge for Lenovo")]
+[assembly: AssemblyProduct("Quick Control Battery Gauge for Lenovo")]
+[assembly: AssemblyCompany("Onkar")]
+[assembly: AssemblyCopyright("Copyright © 2026 Onkar and contributors")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace LenovoControl
 {
@@ -46,7 +48,7 @@ namespace LenovoControl
             });
             bool created;
             _singleInstance = new Mutex(true,
-                isolatedTestInstance ? "Local\\LenovoControl.Test" : "Local\\LenovoControl",
+                isolatedTestInstance ? "Local\\BatteryGaugeForLenovo.Test" : "Local\\BatteryGaugeForLenovo",
                 out created);
             if (!created)
             {
@@ -63,7 +65,7 @@ namespace LenovoControl
                 {
                     LenovoSystemIdentity identity = SystemModelReader.ReadIdentity();
                     if (!identity.IsLenovo)
-                        throw new NotSupportedException("Lenovo Control requires a Lenovo computer.");
+                        throw new NotSupportedException("Quick Control Battery Gauge requires a Lenovo computer.");
                     LenovoBatteryController battery = new LenovoBatteryController();
                     LaptopBatterySnapshot snapshot = battery.Read();
                     if (snapshot.Percentage < 0 || snapshot.Percentage > 100)
@@ -80,7 +82,7 @@ namespace LenovoControl
                     {
                         string logDirectory = Path.Combine(
                             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                            "Lenovo Control", "Logs");
+                            "Quick Control Battery Gauge for Lenovo", "Logs");
                         Directory.CreateDirectory(logDirectory);
                         File.WriteAllText(Path.Combine(logDirectory, "self-test.log"),
                             ex.GetType().FullName + ": " + ex.Message);
@@ -122,7 +124,7 @@ namespace LenovoControl
                 {
                     string report = CompatibilityReport.Build();
                     if (string.IsNullOrWhiteSpace(report) ||
-                        report.IndexOf("Lenovo Control compatibility report", StringComparison.Ordinal) < 0 ||
+                        report.IndexOf("Quick Control Battery Gauge compatibility report", StringComparison.Ordinal) < 0 ||
                         report.IndexOf("Verified charging adapter:", StringComparison.Ordinal) < 0 ||
                         report.IndexOf("This report excludes serial numbers", StringComparison.Ordinal) < 0)
                         throw new InvalidDataException("Compatibility report is incomplete.");

@@ -10,17 +10,20 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Lenovo Control Setup")]
-[assembly: AssemblyProduct("Lenovo Control")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyTitle("Quick Control Battery Gauge Setup")]
+[assembly: AssemblyProduct("Quick Control Battery Gauge for Lenovo")]
+[assembly: AssemblyCompany("Onkar")]
+[assembly: AssemblyCopyright("Copyright © 2026 Onkar and contributors")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace LenovoControlSetup
 {
     internal static class InstallerProgram
     {
-        internal const string ProductName = "Lenovo Control";
-        internal const string TaskName = "Lenovo Control";
+        internal const string ProductName = "Quick Control Battery Gauge for Lenovo";
+        internal const string TaskName = "Quick Control Battery Gauge for Lenovo";
+        internal const string LegacyTaskName = "Lenovo Control";
 
         [STAThread]
         private static void Main(string[] args)
@@ -80,7 +83,7 @@ namespace LenovoControlSetup
 
         internal InstallerForm()
         {
-            Text = "Lenovo Control Setup";
+            Text = "Quick Control Battery Gauge Setup";
             ClientSize = new Size(570, 397);
             BackColor = Color.FromArgb(14, 20, 29);
             ForeColor = Color.FromArgb(241, 245, 249);
@@ -99,15 +102,15 @@ namespace LenovoControlSetup
             Controls.Add(header);
             Label mark = new Label
             {
-                Left = 22, Top = 21, Width = 48, Height = 48, Text = "LC", TextAlign = ContentAlignment.MiddleCenter,
+                Left = 22, Top = 21, Width = 48, Height = 48, Text = "BG", TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Color.FromArgb(45, 211, 137), ForeColor = Color.FromArgb(8, 26, 31),
                 Font = new Font("Segoe UI Semibold", 15f, FontStyle.Bold)
             };
             header.Controls.Add(mark);
             Label title = new Label
             {
-                Left = 85, Top = 20, AutoSize = true, Text = "Lenovo Control",
-                ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 18f, FontStyle.Bold)
+                Left = 85, Top = 20, AutoSize = true, Text = "Quick Control Battery Gauge",
+                ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 15f, FontStyle.Bold)
             };
             header.Controls.Add(title);
             Label subtitle = new Label
@@ -256,7 +259,7 @@ namespace LenovoControlSetup
                 _install.Enabled = true;
                 _completed = true;
                 MessageBox.Show(this,
-                    "Lenovo Control is installed and verified.\r\n\r\n" +
+                    "Quick Control Battery Gauge is installed and verified.\r\n\r\n" +
                     "Click its green battery percentage to open the controls.",
                     "Installation complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -289,30 +292,33 @@ namespace LenovoControlSetup
     internal static class InstallOperations
     {
         internal static readonly string InstallDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Quick Control Battery Gauge for Lenovo");
+        private static readonly string LegacyInstallDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Lenovo Control");
 
         internal static void Install(bool startup, bool desktop, IProgress<string> progress)
         {
             if (!IsLenovoSystem())
                 throw new NotSupportedException(
-                    "Lenovo Control can be installed only on a Lenovo computer.");
+                    "Quick Control Battery Gauge can be installed only on a Lenovo computer.");
             Report(progress, "Closing the previous widget...");
             KillApplication();
+            MigrateLegacyInstallation();
             Directory.CreateDirectory(InstallDirectory);
             DeleteIfExists(Path.Combine(InstallDirectory, "setup-error.log"));
             string legacyRuntime = Path.Combine(InstallDirectory, "runtime");
             if (Directory.Exists(legacyRuntime)) Directory.Delete(legacyRuntime, true);
 
             Report(progress, "Installing application files...");
-            ExtractResource("AppExecutable", Path.Combine(InstallDirectory, "LenovoControl.exe"));
-            ExtractResource("AppConfig", Path.Combine(InstallDirectory, "LenovoControl.exe.config"));
+            ExtractResource("AppExecutable", Path.Combine(InstallDirectory, "BatteryGaugeForLenovo.exe"));
+            ExtractResource("AppConfig", Path.Combine(InstallDirectory, "BatteryGaugeForLenovo.exe.config"));
 
             string setupCopy = Path.Combine(InstallDirectory, "Uninstall.exe");
             File.Copy(Assembly.GetExecutingAssembly().Location, setupCopy, true);
             RegisterUninstaller(setupCopy);
             CreateStartMenuShortcut();
-            if (desktop) CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Lenovo Control.lnk"));
-            else DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Lenovo Control.lnk"));
+            if (desktop) CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Quick Control Battery Gauge for Lenovo.lnk"));
+            else DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Quick Control Battery Gauge for Lenovo.lnk"));
 
             Report(progress, "Configuring sign-in startup...");
             if (startup) CreateScheduledTask(); else DeleteScheduledTask();
@@ -321,7 +327,7 @@ namespace LenovoControlSetup
             int selfTest = RunLimitedSelfTest();
             if (selfTest != 0) throw new InvalidOperationException("The installed hardware self-test failed (code " + selfTest + ").");
 
-            Report(progress, "Starting Lenovo Control...");
+            Report(progress, "Starting Quick Control Battery Gauge...");
             StartApplicationAtLimitedPrivilege();
         }
 
@@ -359,7 +365,7 @@ namespace LenovoControlSetup
 
         private static void CreateScheduledTask()
         {
-            string exe = Path.Combine(InstallDirectory, "LenovoControl.exe");
+            string exe = Path.Combine(InstallDirectory, "BatteryGaugeForLenovo.exe");
             string args = "/Create /TN \"" + InstallerProgram.TaskName + "\" /TR \"\\\"" + exe + "\\\" --startup\" /SC ONLOGON /RL LIMITED /F";
             int exit = RunProcess(Environment.ExpandEnvironmentVariables("%WINDIR%\\System32\\schtasks.exe"), args, 30000, true);
             if (exit != 0) throw new InvalidOperationException("Could not create the sign-in task.");
@@ -372,17 +378,29 @@ namespace LenovoControlSetup
                 "/Delete /TN \"" + InstallerProgram.TaskName + "\" /F", 20000, true);
         }
 
+        private static void MigrateLegacyInstallation()
+        {
+            KillLegacyApplication();
+            RunProcess(Environment.ExpandEnvironmentVariables("%WINDIR%\\System32\\schtasks.exe"),
+                "/Delete /TN \"" + InstallerProgram.LegacyTaskName + "\" /F", 20000, true);
+            DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Lenovo Control.lnk"));
+            string menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "Lenovo Control");
+            try { if (Directory.Exists(menu)) Directory.Delete(menu, true); } catch { }
+            try { Registry.LocalMachine.DeleteSubKeyTree("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Lenovo Control", false); } catch { }
+            try { if (Directory.Exists(LegacyInstallDirectory)) Directory.Delete(LegacyInstallDirectory, true); } catch { }
+        }
+
         private static void CreateStartMenuShortcut()
         {
-            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "Lenovo Control");
+            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "Quick Control Battery Gauge for Lenovo");
             Directory.CreateDirectory(folder);
-            CreateShortcut(Path.Combine(folder, "Lenovo Control.lnk"));
-            CreateShortcut(Path.Combine(folder, "Uninstall Lenovo Control.lnk"), Path.Combine(InstallDirectory, "Uninstall.exe"), "--uninstall");
+            CreateShortcut(Path.Combine(folder, "Quick Control Battery Gauge.lnk"));
+            CreateShortcut(Path.Combine(folder, "Uninstall Quick Control Battery Gauge.lnk"), Path.Combine(InstallDirectory, "Uninstall.exe"), "--uninstall");
         }
 
         private static void CreateShortcut(string shortcutPath)
         {
-            CreateShortcut(shortcutPath, Path.Combine(InstallDirectory, "LenovoControl.exe"), string.Empty);
+            CreateShortcut(shortcutPath, Path.Combine(InstallDirectory, "BatteryGaugeForLenovo.exe"), string.Empty);
         }
 
         private static void CreateShortcut(string shortcutPath, string target, string arguments)
@@ -402,13 +420,13 @@ namespace LenovoControlSetup
 
         private static void RegisterUninstaller(string uninstaller)
         {
-            using (RegistryKey key = Registry.LocalMachine.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Lenovo Control"))
+            using (RegistryKey key = Registry.LocalMachine.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Quick Control Battery Gauge for Lenovo"))
             {
                 key.SetValue("DisplayName", InstallerProgram.ProductName);
-                key.SetValue("DisplayVersion", "1.1.0");
-                key.SetValue("Publisher", "Lenovo Control contributors");
+                key.SetValue("DisplayVersion", "1.2.0");
+                key.SetValue("Publisher", "Onkar and contributors");
                 key.SetValue("InstallLocation", InstallDirectory);
-                key.SetValue("DisplayIcon", Path.Combine(InstallDirectory, "LenovoControl.exe"));
+                key.SetValue("DisplayIcon", Path.Combine(InstallDirectory, "BatteryGaugeForLenovo.exe"));
                 key.SetValue("UninstallString", "\"" + uninstaller + "\" --uninstall");
                 key.SetValue("QuietUninstallString", "\"" + uninstaller + "\" --uninstall-silent");
                 key.SetValue("NoModify", 1, RegistryValueKind.DWord);
@@ -420,8 +438,8 @@ namespace LenovoControlSetup
         internal static void BeginUninstall()
         {
             DialogResult answer = MessageBox.Show(
-                "Remove Lenovo Control and its sign-in task?\r\n\r\nYour current firmware charging mode will remain unchanged.",
-                "Uninstall Lenovo Control", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                "Remove Quick Control Battery Gauge and its sign-in task?\r\n\r\nYour current firmware charging mode will remain unchanged.",
+                "Uninstall Quick Control Battery Gauge", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (answer != DialogResult.Yes) return;
             StartUninstallWorker(false);
         }
@@ -460,21 +478,27 @@ namespace LenovoControlSetup
             Thread.Sleep(1200);
             KillApplication();
             DeleteScheduledTask();
-            DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Lenovo Control.lnk"));
-            string menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "Lenovo Control");
+            DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Quick Control Battery Gauge for Lenovo.lnk"));
+            DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Battery Gauge for Lenovo.lnk"));
+            string menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "Quick Control Battery Gauge for Lenovo");
             try { if (Directory.Exists(menu)) Directory.Delete(menu, true); } catch { }
-            try { Registry.LocalMachine.DeleteSubKeyTree("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Lenovo Control", false); } catch { }
+            string previousMenu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "Battery Gauge for Lenovo");
+            try { if (Directory.Exists(previousMenu)) Directory.Delete(previousMenu, true); } catch { }
+            try { Registry.LocalMachine.DeleteSubKeyTree("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Quick Control Battery Gauge for Lenovo", false); } catch { }
+            try { Registry.LocalMachine.DeleteSubKeyTree("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Battery Gauge for Lenovo", false); } catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree("Software\\Quick Control Battery Gauge for Lenovo", false); } catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree("Software\\Battery Gauge for Lenovo", false); } catch { }
             try { Registry.CurrentUser.DeleteSubKeyTree("Software\\Lenovo Control", false); } catch { }
             try { if (Directory.Exists(target)) Directory.Delete(target, true); } catch { }
             if (notify)
-                MessageBox.Show("Lenovo Control was removed.", "Uninstall complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Quick Control Battery Gauge was removed.", "Uninstall complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             MoveFileEx(Assembly.GetExecutingAssembly().Location, null, 4);
             if (Directory.Exists(target)) MoveFileEx(target, null, 4);
         }
 
         private static void KillApplication()
         {
-            foreach (Process process in Process.GetProcessesByName("LenovoControl"))
+            foreach (Process process in Process.GetProcessesByName("BatteryGaugeForLenovo"))
             {
                 try
                 {
@@ -491,7 +515,7 @@ namespace LenovoControlSetup
             }
             for (int attempt = 0; attempt < 20; attempt++)
             {
-                Process[] remaining = Process.GetProcessesByName("LenovoControl");
+                Process[] remaining = Process.GetProcessesByName("BatteryGaugeForLenovo");
                 if (remaining.Length == 0) return;
                 foreach (Process process in remaining)
                 {
@@ -507,9 +531,29 @@ namespace LenovoControlSetup
             throw new InvalidOperationException("The running widget could not be closed. Close it and run Setup again.");
         }
 
+        private static void KillLegacyApplication()
+        {
+            string expected = Path.GetFullPath(Path.Combine(LegacyInstallDirectory, "LenovoControl.exe"));
+            foreach (Process process in Process.GetProcessesByName("LenovoControl"))
+            {
+                try
+                {
+                    string actual = Path.GetFullPath(process.MainModule.FileName);
+                    if (!string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase)) continue;
+                    process.CloseMainWindow();
+                    if (!process.WaitForExit(1500))
+                    {
+                        process.Kill();
+                        process.WaitForExit(5000);
+                    }
+                }
+                catch { }
+            }
+        }
+
         private static bool IsInstalledApplication(Process process)
         {
-            string expected = Path.GetFullPath(Path.Combine(InstallDirectory, "LenovoControl.exe"));
+            string expected = Path.GetFullPath(Path.Combine(InstallDirectory, "BatteryGaugeForLenovo.exe"));
             string actual = Path.GetFullPath(process.MainModule.FileName);
             return string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase);
         }
@@ -517,7 +561,7 @@ namespace LenovoControlSetup
         private static void StartApplicationAtLimitedPrivilege()
         {
             string taskName = InstallerProgram.TaskName + " Launch " + Guid.NewGuid().ToString("N");
-            string exe = Path.Combine(InstallDirectory, "LenovoControl.exe");
+            string exe = Path.Combine(InstallDirectory, "BatteryGaugeForLenovo.exe");
             string scheduler = Environment.ExpandEnvironmentVariables("%WINDIR%\\System32\\schtasks.exe");
             string create = "/Create /TN \"" + taskName + "\" /TR \"\\\"" + exe + "\\\"\" " +
                 "/SC ONCE /ST 23:59 /RL LIMITED /F";
@@ -527,17 +571,17 @@ namespace LenovoControlSetup
             {
                 AllowTaskOnBattery(taskName);
                 if (RunProcess(scheduler, "/Run /TN \"" + taskName + "\"", 30000, false) != 0)
-                    throw new InvalidOperationException("Could not start Lenovo Control with standard privileges.");
+                    throw new InvalidOperationException("Could not start Quick Control Battery Gauge with standard privileges.");
                 for (int attempt = 0; attempt < 50; attempt++)
                 {
-                    foreach (Process process in Process.GetProcessesByName("LenovoControl"))
+                    foreach (Process process in Process.GetProcessesByName("BatteryGaugeForLenovo"))
                     {
                         try { if (IsInstalledApplication(process)) return; }
                         catch { }
                     }
                     Thread.Sleep(100);
                 }
-                throw new InvalidOperationException("Lenovo Control did not start with standard privileges.");
+                throw new InvalidOperationException("Quick Control Battery Gauge did not start with standard privileges.");
             }
             finally
             {
@@ -549,7 +593,7 @@ namespace LenovoControlSetup
         {
             string token = Guid.NewGuid().ToString("N");
             string taskName = InstallerProgram.TaskName + " Verify " + token;
-            string exe = Path.Combine(InstallDirectory, "LenovoControl.exe");
+            string exe = Path.Combine(InstallDirectory, "BatteryGaugeForLenovo.exe");
             string scheduler = Environment.ExpandEnvironmentVariables("%WINDIR%\\System32\\schtasks.exe");
             string action = "\\\"" + exe + "\\\" --test-instance --self-test";
             string create = "/Create /TN \"" + taskName + "\" /TR \"" + action + "\" " +

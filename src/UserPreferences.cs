@@ -5,7 +5,9 @@ namespace LenovoControl
 {
     internal static class UserPreferences
     {
-        private const string RegistryPath = @"Software\Lenovo Control";
+        private const string RegistryPath = @"Software\Quick Control Battery Gauge for Lenovo";
+        private const string PreviousRegistryPath = @"Software\Battery Gauge for Lenovo";
+        private const string LegacyRegistryPath = @"Software\Lenovo Control";
         private const string CameraEnabledValue = "CameraEnabled";
 
         internal static bool? ReadCameraEnabled()
@@ -14,15 +16,32 @@ namespace LenovoControl
             {
                 using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RegistryPath, false))
                 {
-                    if (key == null) return null;
-                    object value = key.GetValue(CameraEnabledValue, null);
-                    if (value == null) return null;
-                    return Convert.ToInt32(value) != 0;
+                    if (key != null)
+                    {
+                        object value = key.GetValue(CameraEnabledValue, null);
+                        if (value != null) return Convert.ToInt32(value) != 0;
+                    }
                 }
+                bool? previous = ReadAndMigrateCameraEnabled(PreviousRegistryPath);
+                if (previous.HasValue) return previous;
+                return ReadAndMigrateCameraEnabled(LegacyRegistryPath);
             }
             catch
             {
                 return null;
+            }
+        }
+
+        private static bool? ReadAndMigrateCameraEnabled(string path)
+        {
+            using (RegistryKey legacyKey = Registry.CurrentUser.OpenSubKey(path, false))
+            {
+                if (legacyKey == null) return null;
+                object legacyValue = legacyKey.GetValue(CameraEnabledValue, null);
+                if (legacyValue == null) return null;
+                bool enabled = Convert.ToInt32(legacyValue) != 0;
+                WriteCameraEnabled(enabled);
+                return enabled;
             }
         }
 
