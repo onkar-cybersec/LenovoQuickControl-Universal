@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Build application
+        shell: pwsh
+        run: .\Build-App.ps1
+
+      - name: Build unsigned installer
+        shell: pwsh
+        run: .\Build-Installer.ps1 -SkipAppBuild
+
+      - name: Run security checks
+        shell: pwsh
+        run: .\Run-SecurityChecks.ps1
+
+      - name: Record SHA-256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath 'build\LenovoQuickControl-Universal-Setup.exe').Hash
+          "$hash  LenovoQuickControl-Universal-Setup.exe" | Set-Content -LiteralPath 'build\SHA256SUMS.txt' -Encoding ascii
+
+      - name: Attest build provenance
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: build/LenovoQuickControl-Universal-Setup.exe
+
+      - name: Upload unsigned build artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: LenovoQuickControl-unsigned
+          path: |
+            build/LenovoQuickControl-Universal-Setup.exe
+            build/SHA256SUMS.txt
+          if-no-files-found: error
