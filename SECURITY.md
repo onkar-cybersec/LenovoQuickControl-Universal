@@ -12,6 +12,6 @@ Include the affected version, Windows and Lenovo model, reproduction steps, secu
 
 ## Security design
 
-Lenovo Quick Control has no network client, telemetry, updater, advertising, or downloaded executable content. The user interface and background widget run with standard-user privileges. Administrator approval is limited to installation, uninstallation, and a short-lived allow-listed hardware command only when a verified Lenovo adapter denies standard-user access. Unknown models never receive the Flex 4-1580 firmware commands.
+Lenovo Control has no network client, telemetry, updater, advertising, or downloaded executable content. The user interface and background widget run with standard-user privileges. Administrator approval is limited to installation, uninstallation, and a short-lived allow-listed hardware command only when a verified Lenovo adapter denies standard-user access. Unknown models never receive the Flex 4-1580 firmware commands.
 
 The application communicates with Lenovo and Windows hardware interfaces. Those installed drivers and Windows itself remain part of the security trust boundary.

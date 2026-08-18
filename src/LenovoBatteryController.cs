@@ -6,7 +6,7 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32.SafeHandles;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal enum ChargeMode
     {

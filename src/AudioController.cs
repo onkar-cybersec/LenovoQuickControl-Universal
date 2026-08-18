@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal sealed class AudioController
     {

@@ -2,7 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     /// <summary>
     /// Uses the standard DirectShow IAMCameraControl Privacy property used by

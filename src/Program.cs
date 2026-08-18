@@ -7,12 +7,12 @@ using System.Security.Principal;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Lenovo Quick Control")]
-[assembly: AssemblyProduct("Lenovo Quick Control")]
+[assembly: AssemblyTitle("Lenovo Control")]
+[assembly: AssemblyProduct("Lenovo Control")]
 [assembly: AssemblyVersion("1.1.0.0")]
 [assembly: AssemblyFileVersion("1.1.0.0")]
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal static class Program
     {
@@ -46,7 +46,7 @@ namespace LenovoQuickControl
             });
             bool created;
             _singleInstance = new Mutex(true,
-                isolatedTestInstance ? "Local\\LenovoQuickControl.Test" : "Local\\LenovoQuickControl",
+                isolatedTestInstance ? "Local\\LenovoControl.Test" : "Local\\LenovoControl",
                 out created);
             if (!created)
             {
@@ -63,7 +63,7 @@ namespace LenovoQuickControl
                 {
                     LenovoSystemIdentity identity = SystemModelReader.ReadIdentity();
                     if (!identity.IsLenovo)
-                        throw new NotSupportedException("Lenovo Quick Control requires a Lenovo computer.");
+                        throw new NotSupportedException("Lenovo Control requires a Lenovo computer.");
                     LenovoBatteryController battery = new LenovoBatteryController();
                     LaptopBatterySnapshot snapshot = battery.Read();
                     if (snapshot.Percentage < 0 || snapshot.Percentage > 100)
@@ -80,7 +80,7 @@ namespace LenovoQuickControl
                     {
                         string logDirectory = Path.Combine(
                             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                            "Lenovo Quick Control", "Logs");
+                            "Lenovo Control", "Logs");
                         Directory.CreateDirectory(logDirectory);
                         File.WriteAllText(Path.Combine(logDirectory, "self-test.log"),
                             ex.GetType().FullName + ": " + ex.Message);
@@ -122,7 +122,7 @@ namespace LenovoQuickControl
                 {
                     string report = CompatibilityReport.Build();
                     if (string.IsNullOrWhiteSpace(report) ||
-                        report.IndexOf("Lenovo Quick Control compatibility report", StringComparison.Ordinal) < 0 ||
+                        report.IndexOf("Lenovo Control compatibility report", StringComparison.Ordinal) < 0 ||
                         report.IndexOf("Verified charging adapter:", StringComparison.Ordinal) < 0 ||
                         report.IndexOf("This report excludes serial numbers", StringComparison.Ordinal) < 0)
                         throw new InvalidDataException("Compatibility report is incomplete.");

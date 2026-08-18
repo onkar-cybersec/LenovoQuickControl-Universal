@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Lenovo Quick Control runs locally on Windows and does not collect, store, sell, or transmit personal information, telemetry, analytics, or usage data.
+Lenovo Control runs locally on Windows and does not collect, store, sell, or transmit personal information, telemetry, analytics, or usage data.
 
 The application reads local battery, audio, camera, Bluetooth, power, and Lenovo firmware state only to display status and perform controls requested by the user. It does not transfer information to other networked systems unless explicitly requested by the user.
 

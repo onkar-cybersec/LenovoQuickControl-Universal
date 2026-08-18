@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.Win32.SafeHandles;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     /// <summary>
     /// Receives the dedicated microphone and camera privacy-key events exposed by
@@ -96,7 +96,7 @@ namespace LenovoQuickControl
                         {
                             // Some Lenovo firmware revisions always return zero for the
                             // event payload, even on the second press. Treat F8 as the
-                            // physical toggle it is and let Quick Control confirm state.
+                            // physical toggle it is and let Lenovo Control confirm state.
                             Action handler = CameraPressed;
                             if (handler != null) handler();
                         }

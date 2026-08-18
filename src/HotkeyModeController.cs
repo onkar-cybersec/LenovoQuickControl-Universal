@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.Win32.SafeHandles;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal sealed class HotkeyModeSnapshot
     {

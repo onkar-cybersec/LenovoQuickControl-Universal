@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$executable = Join-Path $PSScriptRoot 'build\LenovoQuickControl.exe'
+$executable = Join-Path $PSScriptRoot 'build\LenovoControl.exe'
 
 Start-Process -FilePath $executable -ArgumentList '--startup'
 Start-Sleep -Seconds 3

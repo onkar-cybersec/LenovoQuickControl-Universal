@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows.Forms;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     /// <summary>
     /// Elevates only a short-lived, allow-listed hardware command when a Lenovo

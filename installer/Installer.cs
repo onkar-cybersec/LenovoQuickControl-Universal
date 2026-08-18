@@ -10,17 +10,17 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Lenovo Quick Control Setup")]
-[assembly: AssemblyProduct("Lenovo Quick Control")]
+[assembly: AssemblyTitle("Lenovo Control Setup")]
+[assembly: AssemblyProduct("Lenovo Control")]
 [assembly: AssemblyVersion("1.1.0.0")]
 [assembly: AssemblyFileVersion("1.1.0.0")]
 
-namespace LenovoQuickControlSetup
+namespace LenovoControlSetup
 {
     internal static class InstallerProgram
     {
-        internal const string ProductName = "Lenovo Quick Control";
-        internal const string TaskName = "Lenovo Quick Control";
+        internal const string ProductName = "Lenovo Control";
+        internal const string TaskName = "Lenovo Control";
 
         [STAThread]
         private static void Main(string[] args)
@@ -80,7 +80,7 @@ namespace LenovoQuickControlSetup
 
         internal InstallerForm()
         {
-            Text = "Lenovo Quick Control Setup";
+            Text = "Lenovo Control Setup";
             ClientSize = new Size(570, 397);
             BackColor = Color.FromArgb(14, 20, 29);
             ForeColor = Color.FromArgb(241, 245, 249);
@@ -99,14 +99,14 @@ namespace LenovoQuickControlSetup
             Controls.Add(header);
             Label mark = new Label
             {
-                Left = 22, Top = 21, Width = 48, Height = 48, Text = "LQ", TextAlign = ContentAlignment.MiddleCenter,
+                Left = 22, Top = 21, Width = 48, Height = 48, Text = "LC", TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Color.FromArgb(45, 211, 137), ForeColor = Color.FromArgb(8, 26, 31),
                 Font = new Font("Segoe UI Semibold", 15f, FontStyle.Bold)
             };
             header.Controls.Add(mark);
             Label title = new Label
             {
-                Left = 85, Top = 20, AutoSize = true, Text = "Lenovo Quick Control",
+                Left = 85, Top = 20, AutoSize = true, Text = "Lenovo Control",
                 ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 18f, FontStyle.Bold)
             };
             header.Controls.Add(title);
@@ -256,7 +256,7 @@ namespace LenovoQuickControlSetup
                 _install.Enabled = true;
                 _completed = true;
                 MessageBox.Show(this,
-                    "Lenovo Quick Control is installed and verified.\r\n\r\n" +
+                    "Lenovo Control is installed and verified.\r\n\r\n" +
                     "Click its green battery percentage to open the controls.",
                     "Installation complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -289,13 +289,13 @@ namespace LenovoQuickControlSetup
     internal static class InstallOperations
     {
         internal static readonly string InstallDirectory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Lenovo Quick Control");
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Lenovo Control");
 
         internal static void Install(bool startup, bool desktop, IProgress<string> progress)
         {
             if (!IsLenovoSystem())
                 throw new NotSupportedException(
-                    "Lenovo Quick Control can be installed only on a Lenovo computer.");
+                    "Lenovo Control can be installed only on a Lenovo computer.");
             Report(progress, "Closing the previous widget...");
             KillApplication();
             Directory.CreateDirectory(InstallDirectory);
@@ -304,15 +304,15 @@ namespace LenovoQuickControlSetup
             if (Directory.Exists(legacyRuntime)) Directory.Delete(legacyRuntime, true);
 
             Report(progress, "Installing application files...");
-            ExtractResource("AppExecutable", Path.Combine(InstallDirectory, "LenovoQuickControl.exe"));
-            ExtractResource("AppConfig", Path.Combine(InstallDirectory, "LenovoQuickControl.exe.config"));
+            ExtractResource("AppExecutable", Path.Combine(InstallDirectory, "LenovoControl.exe"));
+            ExtractResource("AppConfig", Path.Combine(InstallDirectory, "LenovoControl.exe.config"));
 
             string setupCopy = Path.Combine(InstallDirectory, "Uninstall.exe");
             File.Copy(Assembly.GetExecutingAssembly().Location, setupCopy, true);
             RegisterUninstaller(setupCopy);
             CreateStartMenuShortcut();
-            if (desktop) CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Lenovo Quick Control.lnk"));
-            else DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Lenovo Quick Control.lnk"));
+            if (desktop) CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Lenovo Control.lnk"));
+            else DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Lenovo Control.lnk"));
 
             Report(progress, "Configuring sign-in startup...");
             if (startup) CreateScheduledTask(); else DeleteScheduledTask();
@@ -321,7 +321,7 @@ namespace LenovoQuickControlSetup
             int selfTest = RunLimitedSelfTest();
             if (selfTest != 0) throw new InvalidOperationException("The installed hardware self-test failed (code " + selfTest + ").");
 
-            Report(progress, "Starting Lenovo Quick Control...");
+            Report(progress, "Starting Lenovo Control...");
             StartApplicationAtLimitedPrivilege();
         }
 
@@ -359,7 +359,7 @@ namespace LenovoQuickControlSetup
 
         private static void CreateScheduledTask()
         {
-            string exe = Path.Combine(InstallDirectory, "LenovoQuickControl.exe");
+            string exe = Path.Combine(InstallDirectory, "LenovoControl.exe");
             string args = "/Create /TN \"" + InstallerProgram.TaskName + "\" /TR \"\\\"" + exe + "\\\" --startup\" /SC ONLOGON /RL LIMITED /F";
             int exit = RunProcess(Environment.ExpandEnvironmentVariables("%WINDIR%\\System32\\schtasks.exe"), args, 30000, true);
             if (exit != 0) throw new InvalidOperationException("Could not create the sign-in task.");
@@ -374,15 +374,15 @@ namespace LenovoQuickControlSetup
 
         private static void CreateStartMenuShortcut()
         {
-            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "Lenovo Quick Control");
+            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "Lenovo Control");
             Directory.CreateDirectory(folder);
-            CreateShortcut(Path.Combine(folder, "Lenovo Quick Control.lnk"));
-            CreateShortcut(Path.Combine(folder, "Uninstall Lenovo Quick Control.lnk"), Path.Combine(InstallDirectory, "Uninstall.exe"), "--uninstall");
+            CreateShortcut(Path.Combine(folder, "Lenovo Control.lnk"));
+            CreateShortcut(Path.Combine(folder, "Uninstall Lenovo Control.lnk"), Path.Combine(InstallDirectory, "Uninstall.exe"), "--uninstall");
         }
 
         private static void CreateShortcut(string shortcutPath)
         {
-            CreateShortcut(shortcutPath, Path.Combine(InstallDirectory, "LenovoQuickControl.exe"), string.Empty);
+            CreateShortcut(shortcutPath, Path.Combine(InstallDirectory, "LenovoControl.exe"), string.Empty);
         }
 
         private static void CreateShortcut(string shortcutPath, string target, string arguments)
@@ -402,13 +402,13 @@ namespace LenovoQuickControlSetup
 
         private static void RegisterUninstaller(string uninstaller)
         {
-            using (RegistryKey key = Registry.LocalMachine.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Lenovo Quick Control"))
+            using (RegistryKey key = Registry.LocalMachine.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Lenovo Control"))
             {
                 key.SetValue("DisplayName", InstallerProgram.ProductName);
                 key.SetValue("DisplayVersion", "1.1.0");
-                key.SetValue("Publisher", "Lenovo Quick Control contributors");
+                key.SetValue("Publisher", "Lenovo Control contributors");
                 key.SetValue("InstallLocation", InstallDirectory);
-                key.SetValue("DisplayIcon", Path.Combine(InstallDirectory, "LenovoQuickControl.exe"));
+                key.SetValue("DisplayIcon", Path.Combine(InstallDirectory, "LenovoControl.exe"));
                 key.SetValue("UninstallString", "\"" + uninstaller + "\" --uninstall");
                 key.SetValue("QuietUninstallString", "\"" + uninstaller + "\" --uninstall-silent");
                 key.SetValue("NoModify", 1, RegistryValueKind.DWord);
@@ -420,8 +420,8 @@ namespace LenovoQuickControlSetup
         internal static void BeginUninstall()
         {
             DialogResult answer = MessageBox.Show(
-                "Remove Lenovo Quick Control and its sign-in task?\r\n\r\nYour current firmware charging mode will remain unchanged.",
-                "Uninstall Lenovo Quick Control", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                "Remove Lenovo Control and its sign-in task?\r\n\r\nYour current firmware charging mode will remain unchanged.",
+                "Uninstall Lenovo Control", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (answer != DialogResult.Yes) return;
             StartUninstallWorker(false);
         }
@@ -460,21 +460,21 @@ namespace LenovoQuickControlSetup
             Thread.Sleep(1200);
             KillApplication();
             DeleteScheduledTask();
-            DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Lenovo Quick Control.lnk"));
-            string menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "Lenovo Quick Control");
+            DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Lenovo Control.lnk"));
+            string menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "Lenovo Control");
             try { if (Directory.Exists(menu)) Directory.Delete(menu, true); } catch { }
-            try { Registry.LocalMachine.DeleteSubKeyTree("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Lenovo Quick Control", false); } catch { }
-            try { Registry.CurrentUser.DeleteSubKeyTree("Software\\Lenovo Quick Control", false); } catch { }
+            try { Registry.LocalMachine.DeleteSubKeyTree("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Lenovo Control", false); } catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree("Software\\Lenovo Control", false); } catch { }
             try { if (Directory.Exists(target)) Directory.Delete(target, true); } catch { }
             if (notify)
-                MessageBox.Show("Lenovo Quick Control was removed.", "Uninstall complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Lenovo Control was removed.", "Uninstall complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             MoveFileEx(Assembly.GetExecutingAssembly().Location, null, 4);
             if (Directory.Exists(target)) MoveFileEx(target, null, 4);
         }
 
         private static void KillApplication()
         {
-            foreach (Process process in Process.GetProcessesByName("LenovoQuickControl"))
+            foreach (Process process in Process.GetProcessesByName("LenovoControl"))
             {
                 try
                 {
@@ -491,7 +491,7 @@ namespace LenovoQuickControlSetup
             }
             for (int attempt = 0; attempt < 20; attempt++)
             {
-                Process[] remaining = Process.GetProcessesByName("LenovoQuickControl");
+                Process[] remaining = Process.GetProcessesByName("LenovoControl");
                 if (remaining.Length == 0) return;
                 foreach (Process process in remaining)
                 {
@@ -509,7 +509,7 @@ namespace LenovoQuickControlSetup
 
         private static bool IsInstalledApplication(Process process)
         {
-            string expected = Path.GetFullPath(Path.Combine(InstallDirectory, "LenovoQuickControl.exe"));
+            string expected = Path.GetFullPath(Path.Combine(InstallDirectory, "LenovoControl.exe"));
             string actual = Path.GetFullPath(process.MainModule.FileName);
             return string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase);
         }
@@ -517,7 +517,7 @@ namespace LenovoQuickControlSetup
         private static void StartApplicationAtLimitedPrivilege()
         {
             string taskName = InstallerProgram.TaskName + " Launch " + Guid.NewGuid().ToString("N");
-            string exe = Path.Combine(InstallDirectory, "LenovoQuickControl.exe");
+            string exe = Path.Combine(InstallDirectory, "LenovoControl.exe");
             string scheduler = Environment.ExpandEnvironmentVariables("%WINDIR%\\System32\\schtasks.exe");
             string create = "/Create /TN \"" + taskName + "\" /TR \"\\\"" + exe + "\\\"\" " +
                 "/SC ONCE /ST 23:59 /RL LIMITED /F";
@@ -527,17 +527,17 @@ namespace LenovoQuickControlSetup
             {
                 AllowTaskOnBattery(taskName);
                 if (RunProcess(scheduler, "/Run /TN \"" + taskName + "\"", 30000, false) != 0)
-                    throw new InvalidOperationException("Could not start Lenovo Quick Control with standard privileges.");
+                    throw new InvalidOperationException("Could not start Lenovo Control with standard privileges.");
                 for (int attempt = 0; attempt < 50; attempt++)
                 {
-                    foreach (Process process in Process.GetProcessesByName("LenovoQuickControl"))
+                    foreach (Process process in Process.GetProcessesByName("LenovoControl"))
                     {
                         try { if (IsInstalledApplication(process)) return; }
                         catch { }
                     }
                     Thread.Sleep(100);
                 }
-                throw new InvalidOperationException("Lenovo Quick Control did not start with standard privileges.");
+                throw new InvalidOperationException("Lenovo Control did not start with standard privileges.");
             }
             finally
             {
@@ -549,7 +549,7 @@ namespace LenovoQuickControlSetup
         {
             string token = Guid.NewGuid().ToString("N");
             string taskName = InstallerProgram.TaskName + " Verify " + token;
-            string exe = Path.Combine(InstallDirectory, "LenovoQuickControl.exe");
+            string exe = Path.Combine(InstallDirectory, "LenovoControl.exe");
             string scheduler = Environment.ExpandEnvironmentVariables("%WINDIR%\\System32\\schtasks.exe");
             string action = "\\\"" + exe + "\\\" --test-instance --self-test";
             string create = "/Create /TN \"" + taskName + "\" /TR \"" + action + "\" " +

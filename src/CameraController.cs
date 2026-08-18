@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal sealed class CameraSnapshot
     {

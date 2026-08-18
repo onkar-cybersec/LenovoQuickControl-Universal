@@ -1,7 +1,7 @@
 using System;
 using System.Management;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal sealed class LenovoSystemIdentity
     {

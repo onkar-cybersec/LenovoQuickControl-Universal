@@ -1,5 +1,5 @@
 param(
-    [string]$ExecutablePath = (Join-Path $PSScriptRoot 'build\LenovoQuickControl.exe')
+    [string]$ExecutablePath = (Join-Path $PSScriptRoot 'build\LenovoControl.exe')
 )
 
 $ErrorActionPreference = 'Stop'

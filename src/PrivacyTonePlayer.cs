@@ -3,7 +3,7 @@ using System.IO;
 using System.Media;
 using System.Threading;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal static class PrivacyTonePlayer
     {

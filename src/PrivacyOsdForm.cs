@@ -4,7 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal enum PrivacyOsdKind
     {
@@ -38,7 +38,7 @@ namespace LenovoQuickControl
 
         internal PrivacyOsdForm()
         {
-            Text = "Lenovo Quick Control status";
+            Text = "Lenovo Control status";
             ClientSize = new Size(190, 142);
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;

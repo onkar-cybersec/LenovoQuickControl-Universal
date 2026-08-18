@@ -1,11 +1,11 @@
 using System;
 using Microsoft.Win32;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal static class UserPreferences
     {
-        private const string RegistryPath = @"Software\Lenovo Quick Control";
+        private const string RegistryPath = @"Software\Lenovo Control";
         private const string CameraEnabledValue = "CameraEnabled";
 
         internal static bool? ReadCameraEnabled()

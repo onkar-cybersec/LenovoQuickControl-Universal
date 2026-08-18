@@ -7,14 +7,14 @@ $ErrorActionPreference = 'Stop'
 $project = $PSScriptRoot
 $build = Join-Path $project 'build'
 $installer = Join-Path $project 'installer'
-$output = Join-Path $build 'LenovoQuickControl-Universal-Setup.exe'
+$output = Join-Path $build 'LenovoControl-Setup.exe'
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 
 if (-not $SkipAppBuild -and [string]::IsNullOrWhiteSpace($AppExecutablePath)) {
     & (Join-Path $project 'Build-App.ps1') | Out-Null
 }
 $appExecutable = if ([string]::IsNullOrWhiteSpace($AppExecutablePath)) {
-    Join-Path $build 'LenovoQuickControl.exe'
+    Join-Path $build 'LenovoControl.exe'
 } elseif ([System.IO.Path]::IsPathRooted($AppExecutablePath)) {
     $AppExecutablePath
 } else {
@@ -35,7 +35,7 @@ $arguments = @(
     '/highentropyva+', '/warnaserror+', '/utf8output',
     ('/out:' + $output),
     ('/win32manifest:' + (Join-Path $installer 'setup.manifest')),
-    ('/win32icon:' + (Join-Path $build 'LenovoQuickControl.ico')),
+    ('/win32icon:' + (Join-Path $build 'LenovoControl.ico')),
     '/reference:System.dll', '/reference:System.Core.dll', '/reference:System.Drawing.dll',
     '/reference:System.Windows.Forms.dll', '/reference:System.Management.dll'
 ) + $resources + (Join-Path $installer 'Installer.cs')

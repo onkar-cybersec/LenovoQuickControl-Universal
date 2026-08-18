@@ -1,6 +1,6 @@
 param(
-    [string]$ApplicationPath = (Join-Path $PSScriptRoot 'build\LenovoQuickControl.exe'),
-    [string]$InstallerPath = (Join-Path $PSScriptRoot 'build\LenovoQuickControl-Universal-Setup.exe')
+    [string]$ApplicationPath = (Join-Path $PSScriptRoot 'build\LenovoControl.exe'),
+    [string]$InstallerPath = (Join-Path $PSScriptRoot 'build\LenovoControl-Setup.exe')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,7 +28,7 @@ $appManifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'app.manifest')
 $setupManifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'installer\setup.manifest') -Raw -Encoding UTF8
 $installerSource = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'installer\Installer.cs') -Raw -Encoding UTF8
 $programSource = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'src\Program.cs') -Raw -Encoding UTF8
-$config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'LenovoQuickControl.exe.config') -Raw -Encoding UTF8
+$config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'LenovoControl.exe.config') -Raw -Encoding UTF8
 
 Add-Check 'Application manifest' ($appManifest -match 'requestedExecutionLevel level="asInvoker"') 'Background UI must run as the signed-in user.'
 Add-Check 'Installer manifest' ($setupManifest -match 'requestedExecutionLevel level="requireAdministrator"') 'Only setup and uninstall request administrator rights.'

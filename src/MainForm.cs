@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal sealed class MainForm : Form
     {
@@ -146,7 +146,7 @@ namespace LenovoQuickControl
 
         private void BuildWindow()
         {
-            Text = "Lenovo Quick Control";
+            Text = "Lenovo Control";
             ClientSize = new Size(430, BasePanelHeight);
             BackColor = Background;
             ForeColor = TextPrimary;
@@ -218,7 +218,7 @@ namespace LenovoQuickControl
 
             Label title = new Label
             {
-                AutoSize = true, Left = 20, Top = 16, Text = "Lenovo Quick Control",
+                AutoSize = true, Left = 20, Top = 16, Text = "Lenovo Control",
                 ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 13f, FontStyle.Bold)
             };
             title.MouseDown += DragWindow;
@@ -304,7 +304,7 @@ namespace LenovoQuickControl
             {
                 Left = 20, Top = 728, Width = 247, Height = 38,
                 TextAlign = ContentAlignment.MiddleLeft, ForeColor = TextSecondary,
-                Font = new Font("Segoe UI", 8.25f), Text = "Starting Lenovo Quick Control..."
+                Font = new Font("Segoe UI", 8.25f), Text = "Starting Lenovo Control..."
             };
             Controls.Add(_statusLabel);
 
@@ -954,7 +954,7 @@ namespace LenovoQuickControl
                 SetStatus("Compatibility report saved to your Desktop", false);
                 MessageBox.Show("Compatibility report saved to:\r\n\r\n" + path +
                     "\r\n\r\nIt excludes serial numbers, device names, user names, and file paths.",
-                    "Lenovo Quick Control", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Lenovo Control", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception exception)
             {
@@ -1215,7 +1215,7 @@ namespace LenovoQuickControl
                 if (handler != null) handler();
             });
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Exit Lenovo Quick Control", null, delegate
+            menu.Items.Add("Exit Lenovo Control", null, delegate
             {
                 Action handler = ExitRequested;
                 if (handler != null) handler();

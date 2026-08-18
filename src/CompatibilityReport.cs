@@ -7,7 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 
-namespace LenovoQuickControl
+namespace LenovoControl
 {
     internal static class CompatibilityReport
     {
@@ -16,7 +16,7 @@ namespace LenovoQuickControl
             string directory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
                 directory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string path = Path.Combine(directory, "LenovoQuickControl-Compatibility.txt");
+            string path = Path.Combine(directory, "LenovoControl-Compatibility.txt");
             File.WriteAllText(path, Build(), new UTF8Encoding(false));
             return path;
         }
@@ -28,7 +28,7 @@ namespace LenovoQuickControl
             HotkeyModeSnapshot hotkey = new HotkeyModeController().Read();
             StringBuilder report = new StringBuilder();
 
-            report.AppendLine("Lenovo Quick Control compatibility report");
+            report.AppendLine("Lenovo Control compatibility report");
             report.AppendLine("Generated: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture));
             report.AppendLine("App version: " + Assembly.GetExecutingAssembly().GetName().Version);
             report.AppendLine("Windows: " + Environment.OSVersion.VersionString +
