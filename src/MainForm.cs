@@ -1285,6 +1285,7 @@ namespace LenovoControl
         private void UpdateClientSize()
         {
             int privacyWidth = (_microphoneOn ? 18 : 0) + (_cameraOn ? 18 : 0);
+            if (privacyWidth > 0) privacyWidth += 4;
             int requestedWidth = privacyWidth + 54 + (_modeIconVisible ? 18 : 0);
             if (ClientSize.Width != requestedWidth) ClientSize = new Size(requestedWidth, 24);
         }
@@ -1365,6 +1366,7 @@ namespace LenovoControl
                 DrawCamera(g, batteryLeft);
                 batteryLeft += 18;
             }
+            if (batteryLeft > 0) batteryLeft += 4;
 
             Rectangle battery = new Rectangle(batteryLeft + 1, 2, 48, 20);
             using (Pen outline = new Pen(Color.White, 1.4f)) g.DrawRectangle(outline, battery);

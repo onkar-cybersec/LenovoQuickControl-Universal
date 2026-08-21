@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Quick Control Battery Gauge for Lenovo")]
 [assembly: AssemblyCompany("Onkar")]
 [assembly: AssemblyCopyright("Copyright © 2026 Onkar and contributors")]
-[assembly: AssemblyVersion("1.2.1.0")]
-[assembly: AssemblyFileVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.2.2.0")]
+[assembly: AssemblyFileVersion("1.2.2.0")]
 
 namespace LenovoControl
 {
