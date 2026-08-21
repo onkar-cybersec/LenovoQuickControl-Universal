@@ -55,7 +55,7 @@ Windows SmartScreen may display an "Unknown publisher" warning because community
 
 ## Code signing and privacy
 
-The current v1.2.0 GitHub binary is unsigned. Future signed releases will use a publicly trusted signing service and will be built from this public repository through GitHub Actions.
+The current v1.2.1 GitHub binary is unsigned. Future signed releases will use a publicly trusted signing service and will be built from this public repository through GitHub Actions.
 
 - Committer, reviewer, and release approver: [onkar-cybersec](https://github.com/onkar-cybersec)
 - Privacy policy: [PRIVACY.md](PRIVACY.md)

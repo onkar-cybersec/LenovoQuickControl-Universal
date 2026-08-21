@@ -201,19 +201,22 @@ namespace LenovoControl
         private static void DrawCamera(Graphics graphics, Rectangle bounds, bool crossed)
         {
             using (Pen pen = new Pen(Color.White, 4f))
-            using (GraphicsPath body = RoundedRectangle(new Rectangle(bounds.Left + 5, bounds.Top + 13, 32, 29), 6))
+            using (GraphicsPath body = RoundedRectangle(new Rectangle(bounds.Left + 4, bounds.Top + 15, 46, 33), 7))
             {
                 pen.StartCap = LineCap.Round;
                 pen.EndCap = LineCap.Round;
+                pen.LineJoin = LineJoin.Round;
                 graphics.DrawPath(pen, body);
-                Point[] lens =
+                graphics.DrawLines(pen, new[]
                 {
-                    new Point(bounds.Left + 39, bounds.Top + 21),
-                    new Point(bounds.Left + 50, bounds.Top + 15),
-                    new Point(bounds.Left + 50, bounds.Top + 41),
-                    new Point(bounds.Left + 39, bounds.Top + 35)
-                };
-                graphics.DrawLines(pen, lens);
+                    new Point(bounds.Left + 14, bounds.Top + 15),
+                    new Point(bounds.Left + 18, bounds.Top + 8),
+                    new Point(bounds.Left + 34, bounds.Top + 8),
+                    new Point(bounds.Left + 38, bounds.Top + 15)
+                });
+                graphics.DrawEllipse(pen, bounds.Left + 18, bounds.Top + 21, 18, 18);
+                using (Brush flash = new SolidBrush(Color.White))
+                    graphics.FillEllipse(flash, bounds.Left + 41, bounds.Top + 21, 4, 4);
                 if (crossed)
                 {
                     using (Pen slash = new Pen(Color.White, 5f))

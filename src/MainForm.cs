@@ -1410,14 +1410,33 @@ namespace LenovoControl
         private static void DrawCamera(Graphics g, int left)
         {
             using (Pen pen = new Pen(Color.White, 1.45f))
+            using (GraphicsPath body = RoundedCameraBody(left + 2, 7, 15, 11, 2f))
             {
                 pen.StartCap = LineCap.Round;
                 pen.EndCap = LineCap.Round;
-                g.DrawRectangle(pen, left + 3, 7, 10, 10);
-                g.DrawLine(pen, left + 13, 10, left + 17, 8);
-                g.DrawLine(pen, left + 17, 8, left + 17, 16);
-                g.DrawLine(pen, left + 17, 16, left + 13, 14);
+                pen.LineJoin = LineJoin.Round;
+                g.DrawPath(pen, body);
+                g.DrawLines(pen, new[]
+                {
+                    new PointF(left + 6f, 7f), new PointF(left + 7.5f, 4.5f),
+                    new PointF(left + 12f, 4.5f), new PointF(left + 13.5f, 7f)
+                });
+                g.DrawEllipse(pen, left + 7, 9, 6, 6);
+                using (Brush flash = new SolidBrush(Color.White))
+                    g.FillEllipse(flash, left + 14.1f, 8.7f, 1.4f, 1.4f);
             }
+        }
+
+        private static GraphicsPath RoundedCameraBody(float left, float top, float width, float height, float radius)
+        {
+            float diameter = radius * 2f;
+            GraphicsPath path = new GraphicsPath();
+            path.AddArc(left, top, diameter, diameter, 180, 90);
+            path.AddArc(left + width - diameter, top, diameter, diameter, 270, 90);
+            path.AddArc(left + width - diameter, top + height - diameter, diameter, diameter, 0, 90);
+            path.AddArc(left, top + height - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
         }
 
         private static void DrawLightning(Graphics g, int left)
