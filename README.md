@@ -5,6 +5,7 @@ Quick Control Battery Gauge is an independent, lightweight Windows widget for su
 ## Features
 
 - Compact battery percentage bar placed directly on the Windows taskbar (not in the notification tray)
+- Automatic 100%-200% DPI scaling so the complete gauge remains readable on high-resolution Yoga, IdeaPad, and ThinkPad displays
 - White microphone and camera indicators appear to the left of the compact battery bar only while those privacy switches are ON
 - The compact bar stays visible during normal desktop use and hides only while the foreground app is truly full-screen
 - Green battery bar normally, orange below 20%, and red below 10%
@@ -55,7 +56,7 @@ Windows SmartScreen may display an "Unknown publisher" warning because community
 
 ## Code signing and privacy
 
-The current v1.2.2 GitHub binary is unsigned. Future signed releases will use a publicly trusted signing service and will be built from this public repository through GitHub Actions.
+The current v1.2.3 GitHub binary is unsigned. Future signed releases will use a publicly trusted signing service and will be built from this public repository through GitHub Actions.
 
 - Committer, reviewer, and release approver: [onkar-cybersec](https://github.com/onkar-cybersec)
 - Privacy policy: [PRIVACY.md](PRIVACY.md)

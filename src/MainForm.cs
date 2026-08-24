@@ -1196,10 +1196,12 @@ namespace LenovoControl
         private IntPtr _taskbarOwner;
         private readonly Timer _taskbarTimer;
         private bool _showRequested;
+        private float _uiScale = 1f;
 
         internal BatteryMiniForm()
         {
             ClientSize = new Size(72, 24);
+            AutoScaleMode = AutoScaleMode.None;
             BackColor = Color.Black;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
@@ -1287,7 +1289,33 @@ namespace LenovoControl
             int privacyWidth = (_microphoneOn ? 18 : 0) + (_cameraOn ? 18 : 0);
             if (privacyWidth > 0) privacyWidth += 4;
             int requestedWidth = privacyWidth + 54 + (_modeIconVisible ? 18 : 0);
-            if (ClientSize.Width != requestedWidth) ClientSize = new Size(requestedWidth, 24);
+            Size requestedSize = new Size(ScalePixel(requestedWidth), ScalePixel(24));
+            if (ClientSize != requestedSize) ClientSize = requestedSize;
+        }
+
+        private int ScalePixel(int value)
+        {
+            return Math.Max(1, (int)Math.Round(value * _uiScale));
+        }
+
+        private void UpdateScaleForTaskbar(IntPtr taskbar)
+        {
+            uint dpi = 96;
+            try
+            {
+                uint detected = GetDpiForWindow(taskbar);
+                if (detected >= 96 && detected <= 384) dpi = detected;
+            }
+            catch (EntryPointNotFoundException)
+            {
+                // Windows versions without per-window DPI use the 100% baseline.
+            }
+
+            float requestedScale = dpi / 96f;
+            if (Math.Abs(requestedScale - _uiScale) < 0.01f) return;
+            _uiScale = requestedScale;
+            UpdateClientSize();
+            Invalidate();
         }
 
         internal void RestoreAfterSystemResume()
@@ -1355,41 +1383,53 @@ namespace LenovoControl
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.Black);
 
-            int batteryLeft = 0;
-            if (_microphoneOn)
+            GraphicsState originalState = g.Save();
+            int batteryLeft;
+            try
             {
-                DrawMicrophone(g, batteryLeft);
-                batteryLeft += 18;
-            }
-            if (_cameraOn)
-            {
-                DrawCamera(g, batteryLeft);
-                batteryLeft += 18;
-            }
-            if (batteryLeft > 0) batteryLeft += 4;
+                g.ScaleTransform(_uiScale, _uiScale);
+                batteryLeft = 0;
+                if (_microphoneOn)
+                {
+                    DrawMicrophone(g, batteryLeft);
+                    batteryLeft += 18;
+                }
+                if (_cameraOn)
+                {
+                    DrawCamera(g, batteryLeft);
+                    batteryLeft += 18;
+                }
+                if (batteryLeft > 0) batteryLeft += 4;
 
-            Rectangle battery = new Rectangle(batteryLeft + 1, 2, 48, 20);
-            using (Pen outline = new Pen(Color.White, 1.4f)) g.DrawRectangle(outline, battery);
-            using (Brush terminal = new SolidBrush(Color.White)) g.FillRectangle(terminal, batteryLeft + 50, 7, 3, 10);
-            int fillWidth = Math.Max(1, (int)Math.Round(44 * _percentage / 100.0));
-            Color fillColor = _percentage < 10 ? Color.FromArgb(235, 70, 85) :
-                (_percentage < 20 ? Color.FromArgb(249, 115, 22) : Color.FromArgb(0, 190, 92));
-            using (Brush fill = new SolidBrush(fillColor))
-                g.FillRectangle(fill, batteryLeft + 3, 4, fillWidth, 16);
-            string value = _percentage + "%";
-            using (Font font = new Font("Segoe UI Semibold", 13f, FontStyle.Regular, GraphicsUnit.Pixel))
+                Rectangle battery = new Rectangle(batteryLeft + 1, 2, 48, 20);
+                using (Pen outline = new Pen(Color.White, 1.4f)) g.DrawRectangle(outline, battery);
+                using (Brush terminal = new SolidBrush(Color.White)) g.FillRectangle(terminal, batteryLeft + 50, 7, 3, 10);
+                int fillWidth = Math.Max(1, (int)Math.Round(44 * _percentage / 100.0));
+                Color fillColor = _percentage < 10 ? Color.FromArgb(235, 70, 85) :
+                    (_percentage < 20 ? Color.FromArgb(249, 115, 22) : Color.FromArgb(0, 190, 92));
+                using (Brush fill = new SolidBrush(fillColor))
+                    g.FillRectangle(fill, batteryLeft + 3, 4, fillWidth, 16);
+
+                if (_modeIconVisible)
+                {
+                    int modeLeft = batteryLeft + 54;
+                    if (string.Equals(_mode, "Quick", StringComparison.OrdinalIgnoreCase)) DrawLightning(g, modeLeft);
+                    else if (string.Equals(_mode, "Storage", StringComparison.OrdinalIgnoreCase)) DrawLeaf(g, modeLeft);
+                    else DrawNormal(g, modeLeft);
+                }
+            }
+            finally
             {
-                TextRenderer.DrawText(g, value, font, new Rectangle(batteryLeft + 2, 3, 47, 18), Color.White,
+                g.Restore(originalState);
+            }
+
+            string value = _percentage + "%";
+            using (Font font = new Font("Segoe UI Semibold", 13f * _uiScale, FontStyle.Regular, GraphicsUnit.Pixel))
+            {
+                TextRenderer.DrawText(g, value, font,
+                    new Rectangle(ScalePixel(batteryLeft + 2), ScalePixel(3), ScalePixel(47), ScalePixel(18)), Color.White,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
                     TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-            }
-
-            if (_modeIconVisible)
-            {
-                int modeLeft = batteryLeft + 54;
-                if (string.Equals(_mode, "Quick", StringComparison.OrdinalIgnoreCase)) DrawLightning(g, modeLeft);
-                else if (string.Equals(_mode, "Storage", StringComparison.OrdinalIgnoreCase)) DrawLeaf(g, modeLeft);
-                else DrawNormal(g, modeLeft);
             }
         }
 
@@ -1484,6 +1524,7 @@ namespace LenovoControl
             IntPtr taskbar = FindWindow("Shell_TrayWnd", null);
             RECT taskbarRect;
             if (taskbar == IntPtr.Zero || !GetWindowRect(taskbar, out taskbarRect)) return false;
+            UpdateScaleForTaskbar(taskbar);
 
             Rectangle screen = Screen.FromHandle(taskbar).Bounds;
             int y = taskbarRect.Top + Math.Max(0, (taskbarRect.Bottom - taskbarRect.Top - Height) / 2);
@@ -1533,6 +1574,9 @@ namespace LenovoControl
 
         [DllImport("user32.dll")]
         private static extern bool GetWindowRect(IntPtr hWnd, out RECT rectangle);
+
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hWnd);
 
         [DllImport("user32.dll")]
         private static extern IntPtr GetForegroundWindow();
